@@ -55,3 +55,34 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   outline: 2px solid #78986d; outline-offset: 3px;
 }
 ::selection { background: #dce8d5; color: #203528; }
+
+
+/* CROPMENTIS DASHBOARD CONTRAST FIX */
+
+/* Dark cards and buttons: make inherited text bright and readable. */
+button[style*="17, 24, 39"],
+div[style*="17, 24, 39"],
+button[style*="#111827"],
+div[style*="#111827"] {
+  color: #FFFFFF !important;
+}
+
+/* Improve default text contrast on dark dashboard surfaces. */
+button[style*="17, 24, 39"] strong,
+div[style*="17, 24, 39"] strong {
+  color: #FFFFFF;
+}
+
+/* Preserve readable muted descriptions and bright status accents. */
+button[style*="17, 24, 39"] small,
+div[style*="17, 24, 39"] small {
+  color: #CBD5E1;
+}
+
+/* Ensure dark card headings remain visible. */
+button[style*="17, 24, 39"] h3,
+div[style*="17, 24, 39"] h3,
+button[style*="17, 24, 39"] h4,
+div[style*="17, 24, 39"] h4 {
+  color: #FFFFFF;
+}

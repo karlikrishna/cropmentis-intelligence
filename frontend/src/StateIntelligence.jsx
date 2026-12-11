@@ -145,14 +145,15 @@ export default function StateIntelligence() {
 
   const panel = {
     background: '#172554',
-    border: '1px solid #334155',
+    color: '#F8FAFC',
+    border: '1px solid #475569',
     borderRadius: 12,
     padding: 18
   }
 
   const metric = (label, value) => (
     <div style={panel}>
-      <div style={{ color: '#94a3b8', fontSize: 13 }}>{label}</div>
+      <div style={{ color: '#E2E8F0', fontSize: 13 }}>{label}</div>
       <h2 style={{ marginBottom: 0 }}>
         {Number(value || 0).toLocaleString('en-IN')}
       </h2>
@@ -165,7 +166,7 @@ export default function StateIntelligence() {
         <div>
           <p style={{ color: '#4ade80', fontWeight: 700 }}>TELANGANA · STATE MONITORING</p>
           <h2>State Intelligence Dashboard</h2>
-          <p style={{ color: '#94a3b8' }}>Cropmentis government data and field operations</p>
+          <p style={{ color: '#CBD5E1' }}>Cropmentis government data and field operations</p>
         </div>
         <button
           onClick={refresh}
@@ -216,20 +217,20 @@ export default function StateIntelligence() {
         <section style={panel}>
           <h3>Field verification</h3>
           <h2>{verified} / {cases.length}</h2>
-          <p style={{ color: '#94a3b8' }}>Cases explicitly marked field verified</p>
+          <p style={{ color: '#CBD5E1' }}>Cases explicitly marked field verified</p>
         </section>
 
         <section style={panel}>
           <h3>Assignment progress</h3>
           <h2>{active.length}</h2>
           <p>In progress: {assignments.filter(x => x.assignment_status === 'In Progress').length}</p>
-          <p style={{ color: '#94a3b8' }}>Assignment status is separate from field verification.</p>
+          <p style={{ color: '#CBD5E1' }}>Assignment status is separate from field verification.</p>
         </section>
 
         <section style={panel}>
           <h3>Evidence register</h3>
           <h2>{evidence.length}</h2>
-          <p style={{ color: '#94a3b8' }}>Uploaded evidence files across exception cases</p>
+          <p style={{ color: '#CBD5E1' }}>Uploaded evidence files across exception cases</p>
         </section>
       </div>
 
@@ -244,7 +245,7 @@ export default function StateIntelligence() {
         }}>
           <div>
             <h3 style={{ marginBottom: 5 }}>Geographic Intelligence · Kaukuntla</h3>
-            <p style={{ color: '#94a3b8', fontSize: 12, margin: 0 }}>
+            <p style={{ color: '#CBD5E1', fontSize: 12, margin: 0 }}>
               Devarkadara Mandal · Mahabubnagar · Telangana · Pilot coverage
             </p>
           </div>
@@ -377,8 +378,14 @@ export default function StateIntelligence() {
                 data={{ ...geojson, features: filteredFeatures }}
                 style={feature => {
                   const properties = feature?.properties || {}
-                  const color = properties.crop_map_color ||
-                    (properties.candidate_assignment ? '#22C55E' : '#64748B')
+                  const hasCropRecord =
+                    (properties.crop_groups || []).length > 0 ||
+                    (properties.subdivision_records || []).length > 0 ||
+                    Boolean(properties.candidate_dominant_crop)
+
+                  const color = hasCropRecord
+                    ? properties.crop_map_color || '#64748B'
+                    : '#64748B'
                   return {
                     color,
                     weight: 1.2,
@@ -422,7 +429,7 @@ export default function StateIntelligence() {
                 <h3 style={{ margin: '0 0 5px' }}>
                   Parent Survey {selectedParcel.parcel_number}
                 </h3>
-                <p style={{ margin: 0, color: '#94a3b8', fontSize: 12 }}>
+                <p style={{ margin: 0, color: '#CBD5E1', fontSize: 12 }}>
                   {selectedParcel.village} · {selectedParcel.mandal} · {selectedParcel.district}
                 </p>
               </div>
@@ -449,15 +456,15 @@ export default function StateIntelligence() {
             }}>
               <div>
                 <strong>{selectedParcel.subdivision_count || 0}</strong>
-                <p style={{ color: '#94a3b8', fontSize: 11 }}>Unique subdivisions</p>
+                <p style={{ color: '#CBD5E1', fontSize: 11 }}>Unique subdivisions</p>
               </div>
               <div>
                 <strong>{selectedParcel.workbook_record_count || 0}</strong>
-                <p style={{ color: '#94a3b8', fontSize: 11 }}>Workbook records</p>
+                <p style={{ color: '#CBD5E1', fontSize: 11 }}>Workbook records</p>
               </div>
               <div>
                 <strong>{selectedParcel.candidate_dominant_crop || 'Unclassified'}</strong>
-                <p style={{ color: '#94a3b8', fontSize: 11 }}>Candidate dominant crop</p>
+                <p style={{ color: '#CBD5E1', fontSize: 11 }}>Candidate dominant crop</p>
               </div>
             </div>
 
@@ -472,7 +479,7 @@ export default function StateIntelligence() {
                   textAlign: 'left'
                 }}>
                   <thead>
-                    <tr style={{ color: '#94a3b8' }}>
+                    <tr style={{ color: '#CBD5E1' }}>
                       {['Subdivision', 'Recorded crop', 'Variety', 'Season', 'Year', 'Survey extent', 'Crop sown'].map(label => (
                         <th key={label} style={{
                           padding: 9,
@@ -507,7 +514,7 @@ export default function StateIntelligence() {
               </p>
             )}
 
-            <p style={{ color: '#94a3b8', fontSize: 11, marginBottom: 0 }}>
+            <p style={{ color: '#CBD5E1', fontSize: 11, marginBottom: 0 }}>
               Source: government workbook records. Individual subdivision boundaries
               are not independently mapped or verified.
             </p>
@@ -542,7 +549,7 @@ export default function StateIntelligence() {
                     ? 'Government records linked'
                     : 'No linked government records'}
                 </p>
-                <p style={{ color: '#94a3b8', fontSize: 12 }}>
+                <p style={{ color: '#CBD5E1', fontSize: 12 }}>
                   Workbook records: {selectedParcel.workbook_record_count || 0}
                   {' · '}
                   Subdivisions: {selectedParcel.subdivision_count || 0}
@@ -576,7 +583,7 @@ export default function StateIntelligence() {
                       gap: 10
                     }}>
                       <div>
-                        <p style={{ color: '#94a3b8', fontSize: 11 }}>
+                        <p style={{ color: '#CBD5E1', fontSize: 11 }}>
                           December mean NDVI
                         </p>
                         <strong>
@@ -585,7 +592,7 @@ export default function StateIntelligence() {
                       </div>
 
                       <div>
-                        <p style={{ color: '#94a3b8', fontSize: 11 }}>
+                        <p style={{ color: '#CBD5E1', fontSize: 11 }}>
                           February mean NDVI
                         </p>
                         <strong>
@@ -594,7 +601,7 @@ export default function StateIntelligence() {
                       </div>
 
                       <div>
-                        <p style={{ color: '#94a3b8', fontSize: 11 }}>
+                        <p style={{ color: '#CBD5E1', fontSize: 11 }}>
                           Mean NDVI change
                         </p>
                         <strong>
@@ -603,7 +610,7 @@ export default function StateIntelligence() {
                       </div>
 
                       <div>
-                        <p style={{ color: '#94a3b8', fontSize: 11 }}>
+                        <p style={{ color: '#CBD5E1', fontSize: 11 }}>
                           December coverage
                         </p>
                         <strong>
@@ -612,7 +619,7 @@ export default function StateIntelligence() {
                       </div>
 
                       <div>
-                        <p style={{ color: '#94a3b8', fontSize: 11 }}>
+                        <p style={{ color: '#CBD5E1', fontSize: 11 }}>
                           February coverage
                         </p>
                         <strong>
@@ -629,12 +636,12 @@ export default function StateIntelligence() {
                       {satelliteEvidence.vegetation_signal_status || 'Vegetation signal not classified'}
                     </p>
 
-                    <p style={{ color: '#94a3b8', fontSize: 11 }}>
+                    <p style={{ color: '#CBD5E1', fontSize: 11 }}>
                       {satelliteEvidence.interpretation_note || 'NDVI indicates vegetation signal and does not independently confirm crop identity or crop health.'}
                     </p>
                   </>
                 ) : (
-                  <p style={{ color: '#94a3b8', fontSize: 12 }}>
+                  <p style={{ color: '#CBD5E1', fontSize: 12 }}>
                     No matching parcel-level NDVI comparison is available.
                   </p>
                 )}
@@ -660,7 +667,7 @@ export default function StateIntelligence() {
                   Linked exception cases: {selectedParcelCases.length}
                 </p>
 
-                <p style={{ color: '#94a3b8', fontSize: 11 }}>
+                <p style={{ color: '#CBD5E1', fontSize: 11 }}>
                   Satellite observations and uploaded documents do not
                   independently establish physical field verification.
                   Only an explicit field verification record is counted.
@@ -684,7 +691,7 @@ export default function StateIntelligence() {
           <span>Satellite basemap · Cadastral reference geometry</span>
         </div>
 
-        <p style={{ color: '#94a3b8', fontSize: 11, marginTop: 12 }}>
+        <p style={{ color: '#CBD5E1', fontSize: 11, marginTop: 12 }}>
           Parcel outlines represent the available parent cadastral geometry.
           They do not establish independently verified subdivision boundaries
           or confirmed crop classification.
@@ -719,7 +726,7 @@ export default function StateIntelligence() {
           <div key={item.id} style={{ padding: 10, borderTop: '1px solid #334155' }}>
             <strong>{item.filename}</strong>
             <p>Case {item.caseId} · {item.uploaded_by}</p>
-            <small style={{ color: '#94a3b8' }}>{item.uploaded_at}</small>
+            <small style={{ color: '#CBD5E1' }}>{item.uploaded_at}</small>
           </div>
         ))}
         {!evidence.length && <p>No evidence files recorded.</p>}
@@ -731,7 +738,7 @@ export default function StateIntelligence() {
           <div key={item.id} style={{ padding: 10, borderTop: '1px solid #334155' }}>
             <strong>{item.action}</strong>
             <p>{item.details}</p>
-            <small style={{ color: '#94a3b8' }}>
+            <small style={{ color: '#CBD5E1' }}>
               {item.caseId} · {item.updated_by} · {item.created_at}
             </small>
           </div>
@@ -739,7 +746,7 @@ export default function StateIntelligence() {
         {!audit.length && <p>No audit activity recorded.</p>}
       </section>
 
-      <p style={{ color: '#94a3b8', fontSize: 12, marginTop: 18 }}>
+      <p style={{ color: '#CBD5E1', fontSize: 12, marginTop: 18 }}>
         Current data reflects the Kaukuntla pilot dataset, not all Telangana districts.
         Review flags are not confirmed errors. Uploaded files do not establish field verification.
       </p>

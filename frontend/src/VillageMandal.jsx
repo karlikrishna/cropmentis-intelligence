@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { MapContainer, TileLayer, GeoJSON, ZoomControl } from 'react-leaflet'
+import 'leaflet/dist/leaflet.css'
 import {
   MapPin, ClipboardList, CheckCircle2, Clock3,
   Upload, RefreshCw, FileText, ShieldCheck
@@ -56,6 +58,82 @@ export default function VillageMandal() {
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [geojson, setGeojson] = useState(null)
+  const [mapError, setMapError] = useState('')
+
+  async function loadParcelMap() {
+    try {
+      setMapError('')
+      const response = await fetch(`${API}/parcels`)
+      if (!response.ok) throw new Error('Unable to load GIS parcels')
+      const data = await response.json()
+      setGeojson(data)
+    } catch (err) {
+      setMapError(err.message || 'GIS map could not be loaded')
+    }
+  }
+
+  function escapePopup(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    }[character]))
+  }
+
+  function parcelStyle(feature) {
+    const properties = feature?.properties || {}
+    const hasCropRecord =
+      (properties.crop_groups || []).length > 0 ||
+      (properties.subdivision_records || []).length > 0 ||
+      Boolean(properties.candidate_dominant_crop)
+
+    return {
+      color: hasCropRecord ? '#F8FAFC' : '#94A3B8',
+      weight: 1,
+      fillColor: hasCropRecord
+        ? (properties.crop_map_color || '#22C55E')
+        : '#64748B',
+      fillOpacity: hasCropRecord ? 0.72 : 0.42
+    }
+  }
+
+  function parcelPopup(feature, layer) {
+    const properties = feature?.properties || {}
+    const cropGroups = properties.crop_groups || []
+    const subdivisions = properties.subdivision_records || []
+
+    const cropHtml = cropGroups.length
+      ? cropGroups.map(group =>
+          `<li>${escapePopup(group.crop || 'Crop not specified')} — ${escapePopup(group.subdivision_count ?? 0)} subdivisions</li>`
+        ).join('')
+      : '<li>No linked crop record</li>'
+
+    const subdivisionHtml = subdivisions.length
+      ? subdivisions.slice(0, 12).map(item =>
+          `<li><strong>${escapePopup(item.sub_survey_number || 'Subdivision')}</strong>: ` +
+          `${escapePopup(item.recorded_crop || 'Crop not recorded')} · ` +
+          `${escapePopup(item.crop_variety || 'Variety not specified')} · ` +
+          `${escapePopup(item.season || 'Season not specified')} ${escapePopup(item.financial_year || '')}</li>`
+        ).join('')
+      : '<li>No subdivision records available</li>'
+
+    layer.bindPopup(`
+      <div style="min-width:220px;max-width:300px">
+        <strong>Survey number: ${escapePopup(properties.parcel_number || properties.feature_id || 'Not available')}</strong>
+        <p>Village: ${escapePopup(properties.village || 'Not available')}</p>
+        <p>Mandal: ${escapePopup(properties.mandal || 'Not available')}</p>
+        <p>District: ${escapePopup(properties.district || 'Not available')}</p>
+        <strong>Linked crop records</strong>
+        <ul>${cropHtml}</ul>
+        <strong>Subdivision records</strong>
+        <ul>${subdivisionHtml}</ul>
+        <small>Crop records are linked to the available parent survey geometry. This popup does not independently confirm subdivision boundaries or field conditions.</small>
+      </div>
+    `)
+  }
 
   const activeAssignments = useMemo(
     () => assignments.filter(item =>
@@ -140,6 +218,7 @@ export default function VillageMandal() {
 
   useEffect(() => {
     loadData()
+    loadParcelMap()
   }, [])
 
   useEffect(() => {
@@ -373,6 +452,84 @@ export default function VillageMandal() {
         ))}
       </div>
 
+      <div style={{ ...panel, marginTop: 18 }}>
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 10
+        }}>
+          <div>
+            <h3 style={{ margin: '0 0 5px' }}>Kaukuntla GIS parcel map</h3>
+            <p style={{ color: '#94a3b8', fontSize: 12, margin: 0 }}>
+              Satellite imagery with linked government crop records
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={loadParcelMap}
+            style={{ ...field, width: 'auto', cursor: 'pointer' }}
+          >
+            <RefreshCw size={14} /> Refresh map
+          </button>
+        </div>
+
+        {mapError && (
+          <p style={{ color: '#fca5a5', marginTop: 12 }}>{mapError}</p>
+        )}
+
+        <div style={{
+          height: 440,
+          marginTop: 14,
+          borderRadius: 10,
+          overflow: 'hidden',
+          border: '1px solid rgba(148,163,184,0.25)'
+        }}>
+          <MapContainer
+            center={[16.514, 77.851]}
+            zoom={14}
+            scrollWheelZoom={true}
+            zoomControl={false}
+            style={{ height: '100%', width: '100%', background: '#111827' }}
+          >
+            <ZoomControl position="topright" />
+            <TileLayer
+              attribution="Tiles &copy; Esri"
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+            />
+            {geojson && (
+              <GeoJSON
+                key={geojson.features?.length || 'parcel-map'}
+                data={geojson}
+                style={parcelStyle}
+                onEachFeature={parcelPopup}
+              />
+            )}
+          </MapContainer>
+        </div>
+
+        <div style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 18,
+          marginTop: 13,
+          fontSize: 12,
+          color: '#cbd5e1'
+        }}>
+          <span><span style={{ color: '#22C55E' }}>●</span> Linked crop record</span>
+          <span><span style={{ color: '#94A3B8' }}>●</span> No linked crop record</span>
+          <span>
+            GIS features: {geojson?.features?.length ?? 'Loading...'}
+          </span>
+        </div>
+        <p style={{ color: '#94a3b8', fontSize: 11, marginBottom: 0 }}>
+          Note: the map displays the features returned by the parcels API.
+          Crop records are linked to parent survey geometry; subdivision-level
+          GIS boundaries and field verification are not implied.
+        </p>
+      </div>
+
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))',
@@ -392,6 +549,7 @@ export default function VillageMandal() {
               style={{
                 ...field,
                 textAlign: 'left',
+                color: '#FFFFFF',
                 cursor: 'pointer',
                 borderColor: selectedId === item.case_id ? '#4ade80' : 'rgba(148,163,184,0.3)'
               }}
