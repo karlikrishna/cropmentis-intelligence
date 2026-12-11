@@ -1,0 +1,13 @@
+pandas
+numpy
+openpyxl
+xlrd
+geopandas
+shapely
+pyproj
+rasterio
+pystac-client
+requests
+fastapi
+uvicorn
+python-multipart

@@ -1,0 +1,57 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #e8edf4;
+  background: #0b1119;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  font-smooth: always;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 2px solid #50db9a;
+  outline-offset: 3px;
+}
+
+/* Cropmentis design system: forest, ivory and satellite-first surfaces */
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #26352b;
+  background: #f2f1e8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  font-weight: 400;
+  --cm-forest: #263d2d;
+  --cm-forest-deep: #1c3023;
+  --cm-leaf: #52734b;
+  --cm-ivory: #f2f1e8;
+  --cm-paper: #fffef9;
+  --cm-line: #dfe4d8;
+  --cm-ink: #26352b;
+  --cm-muted: #788276;
+  --cm-teal: #557f82;
+  --cm-ochre: #b77a43;
+  --cm-purple: #82729a;
+}
+body { background: var(--cm-ivory); color: var(--cm-ink); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #78986d; outline-offset: 3px;
+}
+::selection { background: #dce8d5; color: #203528; }
