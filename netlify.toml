@@ -1,0 +1,11 @@
+# The deployable site is the Vite + React app in /frontend.
+# The Python backend (FastAPI) is hosted separately and is not built here.
+[build]
+  base = "frontend"
+  # Install dependencies first so the build works even where no automatic install runs
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 requires Node ^20.19.0 || >=22.12.0
+  NODE_VERSION = "22"
