@@ -20,7 +20,7 @@ import {
 
 import 'leaflet/dist/leaflet.css'
 
-const API = 'https://cropmentis-intelligence.onrender.com/api'
+import { API } from './api.js'
 
 export default function DistrictAdmin() {
   const [cases, setCases] = useState([])
