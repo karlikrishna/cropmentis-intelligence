@@ -6,7 +6,7 @@ import {
   Download, Save, RefreshCw
 } from 'lucide-react'
 
-const API = '/api'
+const API = 'https://cropmentis-intelligence.onrender.com/api'
 
 const STATUSES = [
   'Pending Review',

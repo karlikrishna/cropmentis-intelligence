@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MapContainer, TileLayer, GeoJSON, ZoomControl } from 'react-leaflet'
 
-const API = '/api'
+const API = 'https://cropmentis-intelligence.onrender.com/api'
 
 export default function StateIntelligence() {
   const [overview, setOverview] = useState({})

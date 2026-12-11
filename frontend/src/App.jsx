@@ -18,7 +18,8 @@ import DistrictAdmin from './DistrictAdmin'
 import VillageMandal from './VillageMandal'
 import StateIntelligence from './StateIntelligence'
 
-const API = '/api'
+const API = 'https://cropmentis-intelligence.onrender.com/api'
+
 
 const navigation = [
   { name: 'Overview', icon: LayoutDashboard },
