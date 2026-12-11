@@ -6,7 +6,7 @@ import {
   Upload, RefreshCw, FileText, ShieldCheck
 } from 'lucide-react'
 
-const API = 'https://cropmentis-intelligence.onrender.com/api'
+import { API } from './api.js'
 const STATUSES = [
   'Pending Review',
   'Under Verification',

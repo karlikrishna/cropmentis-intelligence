@@ -18,7 +18,7 @@ import DistrictAdmin from './DistrictAdmin'
 import VillageMandal from './VillageMandal'
 import StateIntelligence from './StateIntelligence'
 
-const API = 'https://cropmentis-intelligence.onrender.com/api'
+import { API } from './api.js'
 
 
 const navigation = [
@@ -630,7 +630,7 @@ const boundary = overview
               <AlertTriangle size={18} />
               <div>
                 <b>API connection issue</b>
-                <p>{error}. Check that the FastAPI server is running on port 8000.</p>
+                <p>{error}. The Cropmentis API may be starting up — wait a minute and reload.</p>
               </div>
               <button onClick={loadDashboard}>Retry</button>
             </div>
