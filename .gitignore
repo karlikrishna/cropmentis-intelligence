@@ -12,3 +12,4 @@ outputs/*
 !data/satellite/.gitkeep
 !data/processed/.gitkeep
 !outputs/maps/.gitkeep
+/models/agrifieldnet_gold/
