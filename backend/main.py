@@ -14,6 +14,7 @@ from fastapi import (
     Form,
 )
 from fastapi.responses import FileResponse
+from fastapi.middleware.cors import CORSMiddleware
 
 from backend.verification_store import (
     initialize_database,
@@ -36,6 +37,17 @@ GIS_FILE = ROOT / "data/gis_boundaries/Cropmentis_Kaukuntla_Existing_GIS.geojson
 MASTER_REGISTER = ROOT / "outputs/reports/cropmentis_master_register/cropmentis_master_subdivision_register.csv"
 
 app = FastAPI(title="Cropmentis Intelligence API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://cropmentis-intelligence-tasp.netlify.app",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 initialize_database()
 
 EVIDENCE_DIR = ROOT / "data" / "verification" / "evidence"
